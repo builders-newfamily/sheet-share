@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빌더스 새가족 명단</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
+<style>
+/* VOICE: 따뜻하고 단정한 교회 사무 도구 — 맞이하는 마음과 꼼꼼한 기록
+   IDEA: 사진 칸이 있는 새가족 환영 카드 묶음
+   PICTURE: 사진과 5주 양육 트랙이 달린 카드 격자 자체
+   COLOUR and TYPE: 상록 초록 띠, 흰 바탕, 금빛 진행 표시 / Gowun Batang 제목·이름, Pretendard 본문
+   LAYOUT: 초록 띠(제목·현황) → 도구 줄 → 카드 격자 → 카드를 누르면 기록 패널 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1512);--ink:light-dark(#16231c,#e4eee8);--mute:light-dark(#5a6a61,#9fb2a7);--line:light-dark(#dde6e0,#26342c);--card:light-dark(#ffffff,#15201a);--soft:light-dark(#f1f6f3,#1a2721);--green:#1f4d3a;--gink:light-dark(#1f4d3a,#8fd1ae);--gold:light-dark(#d4961b,#e8b04a);--danger:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.serif{font-family:"Gowun Batang",serif;font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--green);color:#fff;padding:clamp(22px,3.5vw,44px) max(4vw,16px)}
+.top-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between}
+.top h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05}
+.top p{margin:8px 0 0;color:#cfe3d8;font-size:15px}
+.stats{display:flex;gap:clamp(18px,3vw,32px);flex-wrap:wrap}
+.stat b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:#cfe3d8}
+</style>
+<header class="top"><div class="top-in">
+  <div><h1 class="serif">빌더스 새가족 명단</h1><p id="subt">등록부터 5주 양육, 팀 배정까지 함께 기록해요</p></div>
+  <div class="stats" aria-label="현황">
+    <div class="stat"><b id="sAll">–</b><span>전체</span></div>
+    <div class="stat"><b id="sNone">–</b><span>양육 전</span></div>
+    <div class="stat"><b id="sIng">–</b><span>양육 중</span></div>
+    <div class="stat"><b id="sDone">–</b><span>등반 · 등반식 완료 <span id="sAsc">–</span>명</span></div>
+  </div>
+</div></header>
+
+<style>
+.tools{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px max(4vw,16px) 4px}
+.search{flex:1 1 240px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.sel{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:15px}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.warn{color:var(--danger)}
+.btn:disabled{opacity:.55;cursor:default}
+.note{max-width:1240px;margin:0 auto;padding:4px max(4vw,16px);color:var(--mute);font-size:14px}
+.row2{display:contents}
+#add{order:9}
+.gate{max-width:440px;margin:0 auto;padding:clamp(32px,8vw,72px) 16px}
+.gbox{display:flex;flex-direction:column;gap:12px;padding:28px 24px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.gbox h2{margin:0;font-size:24px;line-height:1.3}
+.gbox p{margin:0;color:var(--mute);font-size:15px}
+.gbox input{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:16px;background:var(--bg);color:var(--ink)}
+.gbox .err{color:var(--danger);font-size:14px;min-height:1.4em}
+</style>
+<section id="gate" class="gate" hidden>
+  <form id="gf" class="gbox" novalidate>
+    <h2 class="serif">비밀번호를 입력해 주세요</h2>
+    <p>새가족팀 담당자만 명단을 볼 수 있어요.</p>
+    <label class="fl"><span>비밀번호</span><input id="gp" type="password" autocomplete="current-password" required></label>
+    <button class="btn pri" type="submit" id="gbtn">들어가기</button>
+    <p class="err" id="gerr" role="alert"></p>
+  </form>
+</section>
+<div id="app" hidden>
+<div class="tools">
+  <input id="q" class="search" type="search" placeholder="이름, 전화번호, 담당자, 팀으로 찾기" aria-label="검색">
+  <button id="add" class="btn pri" type="button" hidden>+<span class="lg"> 새가족</span> 등록</button>
+  <div class="row2">
+  <div class="chips" role="group" aria-label="진행 상태로 보기">
+    <button class="chip" type="button" data-f="all" aria-pressed="true">전체</button>
+    <button class="chip" type="button" data-f="none" aria-pressed="false">양육 전</button>
+    <button class="chip" type="button" data-f="ing" aria-pressed="false">양육 중</button>
+    <button class="chip" type="button" data-f="done" aria-pressed="false">등반</button>
+  </div>
+  <select id="sort" class="sel" aria-label="정렬"><option value="no">번호순</option><option value="reg">최근 등록순</option><option value="name">이름순</option></select>
+  <button id="copy" class="btn" type="button">표로 복사</button>
+  <button id="reload" class="btn" type="button">새로고침</button>
+  <button id="lockb" class="btn" type="button">잠그기</button>
+  </div>
+</div>
+<p id="status" class="note" role="status">명단을 불러오는 중…</p>
+
+<style>
+.grid{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 14px;align-content:start;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px rgba(0,0,0,.4)}
+.ph{width:72px;height:90px;border-radius:8px;background:var(--soft);display:grid;place-items:center;overflow:hidden;font:700 28px "Gowun Batang",serif;color:var(--gink);grid-row:span 2}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.info{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+.k{font-size:13px;color:var(--mute)}
+.info .sub{width:100%}
+.mg{grid-column:3}
+.card{grid-template-columns:auto 72px minmax(0,1fr)}
+.num{grid-column:1;grid-row:1/3;align-self:center;min-width:22px;text-align:center;font-weight:700;font-size:16px;color:var(--mute);font-variant-numeric:tabular-nums}
+.card .ph{grid-column:2;grid-row:1/3}
+.mgn{display:none}
+.dots{flex:1;display:flex;gap:5px}
+.nm{display:block;font-size:22px;line-height:1.25;margin:2px 0}
+.sub{display:block;font-size:14px;color:var(--mute)}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--gink);font-weight:600;white-space:nowrap}
+.track{grid-column:1/-1;display:flex;align-items:center;gap:5px;margin-top:8px}
+.dot{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.dot.on{background:var(--gold)}
+.tl{font-size:13px;color:var(--mute);white-space:nowrap;margin-left:6px;font-variant-numeric:tabular-nums}
+.foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px}
+.asc{grid-column:1/-1;display:block;margin-top:8px;padding:7px 10px;border-radius:8px;font-size:13px;line-height:1.45;background:var(--soft);color:var(--mute)}
+.asc b{color:var(--ink)}
+.asc.y{background:light-dark(#e4f2ea,#1c3a2b);color:var(--gink)}
+.asc.y b{color:var(--gink)}
+.empty{grid-column:1/-1;padding:56px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+@media(max-width:600px){
+  .top{padding:14px 14px 12px}.top h1{font-size:24px}.top p{display:none}.top-in{gap:6px}
+  .stats{gap:2px 14px}.stat{display:flex;align-items:baseline;gap:4px}.stat b{display:inline;font-size:18px}.stat span{font-size:12px}
+  .tools{padding:10px 10px 2px;gap:8px}.search{flex:1 1 0;height:42px}#add{order:0;height:42px;padding:0 14px}.lg{display:none}
+  .row2{display:flex;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.row2::-webkit-scrollbar{display:none}
+  .chips{flex:none;flex-wrap:nowrap}.chip{height:36px;padding:0 12px;flex:none}.sel{height:36px;font-size:14px;flex:none}#copy{height:36px;font-size:14px;padding:0 12px;flex:none}
+  .note{padding:2px 12px;font-size:12px}
+  .grid{padding:6px 10px 40px;gap:6px}
+  .card{grid-template-columns:44px minmax(0,1fr) auto;gap:0 10px;padding:8px 10px;border-radius:10px}
+  .card:hover{transform:none;box-shadow:none}
+  .card{grid-template-columns:auto 40px minmax(0,1fr) auto}
+  .num{font-size:13px;min-width:18px}
+  .ph{width:40px;height:50px;font-size:17px;border-radius:6px}
+  .info{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+  .k{order:0;font-size:12px;flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mg{display:none}.mgn{display:inline;flex:1 1 0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nm{font-size:17px;margin:0}.info .sub{width:100%}
+  .sub{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{font-size:12px;padding:0 6px}
+  .track{grid-column:4;grid-row:1/3;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;margin:0}
+  .dots{flex:none;width:52px;gap:3px}.dot{height:6px}.tl{margin:0;font-size:12px}
+  .asc{grid-column:3/-1;margin-top:4px;padding:1px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+</style>
+<main id="grid" class="grid" aria-live="polite"></main>
+</div>
+
+<style>
+dialog{width:min(780px,calc(100% - 24px));max-height:min(92vh,100%);overflow:auto;padding:0;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(8,18,13,.55)}
+@media(max-width:600px){dialog{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border-radius:0}}
+.dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 12px 20px;background:var(--green);color:#fff}
+.dh h2{margin:0;font-size:22px;line-height:1.2}
+.x{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:transparent;color:#fff;font-size:26px;cursor:pointer}
+#f{padding:16px 20px 0}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0}
+legend{float:left;width:100%;font-weight:700;font-size:15px;color:var(--gink);padding:0 0 10px}
+.row{clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px 12px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.fl input,.fl select,.fl textarea{font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
+.fl textarea{resize:vertical;min-height:66px}
+.wide{grid-column:1/-1}
+.pbox{display:flex;gap:16px;align-items:center;padding-bottom:16px}
+.pbox .ph{width:96px;height:120px;font-size:36px;flex:none}
+.pbtn{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:44px;background:var(--card)}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);font-size:15px;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--green);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:-3px}
+.weeks{clear:both;display:grid;gap:10px}
+.wk{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px;border-radius:12px;background:var(--soft)}
+.wk>b{font-size:15px;color:var(--gink);padding-top:28px}
+.wk .n{grid-column:2/-1}
+@media(max-width:600px){.wk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wk>b{grid-column:1/-1;padding:0}.wk .n{grid-column:1/-1}}
+.meta{font-size:13px;color:var(--mute);margin:0;padding:0 0 14px}
+.df{position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:1px solid var(--line);padding:10px 20px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .sp{flex:1}
+.err{color:var(--danger);font-size:14px;width:100%}
+.ask{background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.ask p{margin:0;flex:1 1 220px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.toast.on{opacity:1}
+</style>
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><h2 id="dt" class="serif">새가족 등록</h2><button class="x" type="button" id="close" aria-label="닫기">×</button></div>
+  <form id="f" novalidate>
+    <div class="pbox">
+      <div class="ph" id="fph">?</div>
+      <div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="pbtn"><button type="button" class="btn" id="pick">사진 올리기</button><button type="button" class="btn warn" id="unpick" hidden>사진 지우기</button></div>
+        <p class="meta" id="pnote" style="padding:8px 0 0">휴대폰에서는 바로 촬영해서 올릴 수도 있어요</p>
+      </div>
+    </div>
+    <fieldset><legend>기본 정보</legend><div class="row">
+      <label class="fl"><span>번호</span><input name="no" inputmode="numeric" autocomplete="off"></label>
+      <label class="fl"><span>이름</span><input name="name" autocomplete="off"></label>
+      <div class="fl"><span>성별</span><div class="seg" role="radiogroup" aria-label="성별"><label><input type="radio" name="gender" value="남">남</label><label><input type="radio" name="gender" value="여">여</label></div></div>
+      <label class="fl"><span>생년월일</span><input type="date" name="birth"></label>
+      <label class="fl"><span>등록일</span><input type="date" name="reg"></label>
+      <label class="fl"><span>신급</span><select name="faith"><option value="">선택</option><option>없음</option><option>유아세례</option><option>입교</option><option>세례</option><option>모름</option></select></label>
+      <label class="fl"><span>담당자</span><input name="mgr" autocomplete="off"></label>
+    </div></fieldset>
+    <fieldset><legend>연락처</legend><div class="row">
+      <label class="fl"><span>핸드폰</span><input type="tel" name="phone" placeholder="010-0000-0000" autocomplete="off"></label>
+      <label class="fl wide"><span>주소</span><input name="addr" autocomplete="off"></label>
+    </div></fieldset>
+    <fieldset><legend>교회·배경</legend><div class="row">
+      <label class="fl"><span>이전 출석 교회</span><input name="prev" autocomplete="off"></label>
+      <label class="fl"><span>학교/전공</span><input name="school" autocomplete="off"></label>
+      <label class="fl wide"><span>교회 출석하게 된 사유</span><textarea name="reason" rows="2"></textarea></label>
+    </div></fieldset>
+    <fieldset><legend>주차별 기록</legend><div class="weeks" id="weeks"></div></fieldset>
+    <fieldset><legend>배정</legend><div class="row">
+      <label class="fl"><span>배정 팀/조</span><input name="team" autocomplete="off"></label>
+      <label class="fl"><span>버디</span><input name="buddy" autocomplete="off"></label>
+    </div></fieldset>
+    <fieldset><legend>등반</legend><div class="row">
+      <div class="fl"><span>등반식</span><div class="seg" role="radiogroup" aria-label="등반식"><label><input type="radio" name="asc" value="O">O</label><label><input type="radio" name="asc" value="X">X</label></div></div>
+      <label class="fl"><span>등반 날짜</span><input type="date" name="ascDate"></label>
+      <label class="fl"><span>최종 등반 팀</span><input name="ascTeam" autocomplete="off"></label>
+    </div></fieldset>
+    <p class="meta" id="fmeta"></p>
+  </form>
+  <div class="df">
+    <div class="bar ask" id="ask" hidden><p id="askT"></p><button type="button" class="btn" id="askNo">아니요</button><button type="button" class="btn pri" id="askOk">예</button></div>
+    <div class="bar">
+      <button type="button" class="btn warn" id="del" hidden>삭제</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="cancel">닫기</button>
+      <button type="submit" form="f" class="btn pri" id="save">저장</button>
+      <span class="err" id="ferr" role="alert"></span>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ===== 설정 ===== */
+const API_URL = 'https://script.google.com/macros/s/여기에-배포-ID/exec';  // ← 앱스 스크립트 웹 앱 URL로 바꾸기
+const WEEKS = 5;  // 주차 수 (Code.gs의 WEEKS와 같게)
+/* ================ */
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W=Array.from({length:WEEKS},(_,i)=>i+1);
+const F=['no','name','gender','birth','reg','faith','mgr','phone','addr','prev','school','reason','team','buddy','asc','ascDate','ascTeam'];
+const WK=W.flatMap(i=>['w'+i+'d','w'+i+'b','w'+i+'n']);
+const KEYS=[...F,...WK];
+const RAD=['gender','asc'];
+const PASS_KEY='builders-newfamily-pass';
+const f=$('#f'),dlg=$('#dlg'),st=$('#status'),grid=$('#grid');
+let pass='',rows=[],photos={},seen={},filter='all',editing=null,orig=null,fphoto='',photoChanged=false,busy=false,dirty=false,loading=false,lastLoad=0;
+
+$('#subt').textContent=`등록부터 ${WEEKS}주 양육, 팀 배정까지 함께 기록해요`;
+$('#weeks').innerHTML=W.map(i=>`<div class="wk"><b>${i}주차</b><label class="fl"><span>진행날짜</span><input type="date" name="w${i}d"></label><label class="fl"><span>진행 담당자</span><input name="w${i}b" autocomplete="off"></label><label class="fl n"><span>비고</span><textarea name="w${i}n" rows="2"></textarea></label></div>`).join('');
+
+const okImg=s=>typeof s==='string'&&s.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const yr=b=>{const m=/^(\d{4})-\d{2}-\d{2}$/.exec(b||'');return m?m[1].slice(2)+'년생':''};
+const wk=(r,i)=>({d:r['w'+i+'d']||'',b:r['w'+i+'b']||'',n:r['w'+i+'n']||''});
+const done=r=>W.filter(i=>wk(r,i).d).length;
+const stage=r=>{const n=done(r);return n===0?'none':n>=WEEKS?'done':'ing'};
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:1e9};
+const first=n=>esc(String(n||'').trim().slice(0,1)||'?');
+const store={get(){try{return localStorage.getItem(PASS_KEY)||''}catch(e){return ''}},set(v){try{localStorage.setItem(PASS_KEY,v)}catch(e){}},clear(){try{localStorage.removeItem(PASS_KEY)}catch(e){}}};
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* ---------- 서버 연결 ---------- */
+async function api(action,extra){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),30000);
+  let res;
+  try{
+    res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,pass,...(extra||{})}),signal:ctl.signal});
+  }catch(e){throw {code:e&&e.name==='AbortError'?'timeout':'net'}}
+  finally{clearTimeout(t)}
+  if(!res.ok)throw {code:'net'};
+  let j;try{j=await res.json()}catch(e){throw {code:'bad'}}
+  if(!j||!j.ok)throw j||{code:'bad'};
+  return j;
+}
+function msg(e,fallback){
+  const c=e&&e.code;
+  return c==='pass'?'비밀번호가 맞지 않아요.'
+    :c==='gone'?'다른 분이 이 기록을 삭제했어요. 새로고침해 주세요.'
+    :c==='photo'||c==='setup'?String(e.message||fallback)
+    :c==='net'?'인터넷 연결을 확인해 주세요.'
+    :c==='timeout'?'응답이 늦어요. 잠시 후 다시 시도해 주세요.'
+    :fallback;
+}
+
+/* ---------- 목록 ---------- */
+function sorted(list){
+  const s=$('#sort').value;
+  return list.slice().sort(s==='name'?(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko')
+    :s==='reg'?(a,b)=>String(b.reg||'').localeCompare(String(a.reg||''))||num(b.no)-num(a.no)
+    :(a,b)=>num(a.no)-num(b.no)||String(a.name||'').localeCompare(String(b.name||''),'ko'));
+}
+
+function card(r){
+  const n=done(r),p=r.hasPhoto==='O'&&okImg(photos[r.id])?photos[r.id]:'';
+  const line=[r.gender,yr(r.birth),r.reg?'등록 '+r.reg:''].filter(Boolean).map(esc).join(' · ');
+  const mgr=r.mgr?'담당자 '+esc(r.mgr):'담당자 미정';
+  return `<button class="card" type="button" data-id="${esc(r.id)}">
+<span class="num">${r.no!==''&&r.no!=null?esc(r.no):'–'}</span>
+<span class="ph">${p?`<img src="${p}" alt="">`:first(r.name)}</span>
+<span class="info"><span class="nm serif">${esc(r.name||'(이름 없음)')}</span>
+<span class="mgn">${mgr}</span>
+<span class="sub">${line}</span></span>
+<span class="sub mg">${mgr}</span>
+<span class="track" aria-label="양육 ${n}/${WEEKS}주 진행"><span class="dots">${W.map(i=>`<span class="dot${wk(r,i).d?' on':''}"></span>`).join('')}</span><span class="tl">${n}/${WEEKS}주</span></span>
+${n>=WEEKS||r.asc||r.ascDate||r.ascTeam?`<span class="asc${r.asc==='O'?' y':''}"><b>등반식 ${r.asc==='O'?'O':'X'}</b>${r.ascDate?' · '+esc(r.ascDate):''}${r.ascTeam?' · 최종 등반 팀 '+esc(r.ascTeam):''}</span>`:''}
+</button>`;
+}
+
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  let list=rows.filter(r=>filter==='all'||stage(r)===filter);
+  if(q)list=list.filter(r=>[r.name,r.phone,r.mgr,r.team,r.buddy,r.prev,r.school,r.addr,r.ascTeam,...W.map(i=>wk(r,i).b)].some(v=>String(v||'').toLowerCase().includes(q)));
+  list=sorted(list);
+  grid.innerHTML=list.length?list.map(card).join(''):`<div class="empty">${rows.length?'조건에 맞는 새가족이 없어요.':'아직 등록된 새가족이 없어요.<br>‘+ 새가족 등록’을 눌러 첫 분을 기록해 보세요.'}</div>`;
+  const c={none:0,ing:0,done:0};rows.forEach(r=>c[stage(r)]++);
+  $('#sAll').textContent=rows.length;$('#sNone').textContent=c.none;$('#sIng').textContent=c.ing;$('#sDone').textContent=c.done;$('#sAsc').textContent=rows.filter(r=>r.asc==='O').length;
+}
+function stamp(){
+  const d=new Date(lastLoad);
+  st.textContent=`${rows.length}명 · ${pad(d.getHours())}:${pad(d.getMinutes())}에 불러옴 · 다른 분의 기록은 1분마다 자동으로 반영돼요`;
+}
+
+async function load(silent){
+  if(loading||!pass)return;
+  loading=true;
+  if(!silent)st.textContent='명단을 불러오는 중…';
+  try{
+    const j=await api('list');
+    rows=(Array.isArray(j.rows)?j.rows:[]).filter(r=>r&&r.id);
+    rows.forEach(r=>{if(r.hasPhoto!=='O'){delete photos[r.id];seen[r.id]=r.updatedAt}});
+    render();
+    const need=rows.filter(r=>r.hasPhoto==='O'&&(!photos[r.id]||seen[r.id]!==r.updatedAt)).map(r=>r.id);
+    if(need.length){
+      const p=await api('photos',{ids:need});
+      need.forEach(id=>{const d=p.photos&&p.photos[id];if(okImg(d))photos[id]=d;else delete photos[id]});
+      rows.forEach(r=>{if(need.includes(r.id))seen[r.id]=r.updatedAt});
+      render();
+    }
+    lastLoad=Date.now();stamp();
+  }catch(e){
+    if(e&&e.code==='pass')lock('비밀번호가 바뀌었어요. 새 비밀번호를 입력해 주세요.');
+    else st.textContent=msg(e,'명단을 불러오지 못했어요. 잠시 후 새로고침해 주세요.');
+  }finally{loading=false}
+}
+function upsert(r){
+  const i=rows.findIndex(x=>x.id===r.id);
+  if(i>=0)rows[i]=r;else rows.push(r);
+  render();if(lastLoad)stamp();
+}
+
+/* ---------- 비밀번호 ---------- */
+function showGate(t){
+  $('#app').hidden=true;$('#gate').hidden=false;$('#gerr').textContent=t||'';
+  $('#gp').value='';setTimeout(()=>$('#gp').focus(),0);
+}
+function lock(t){pass='';store.clear();rows=[];photos={};seen={};if(dlg.open)dlg.close();showGate(t||'')}
+async function unlock(p,remember){
+  pass=p;$('#gbtn').disabled=true;$('#gerr').textContent='';
+  try{
+    await api('ping');
+    if(remember)store.set(p);
+    $('#gate').hidden=true;$('#app').hidden=false;
+    await load();
+  }catch(e){
+    pass='';store.clear();showGate(msg(e,'연결하지 못했어요. 잠시 후 다시 시도해 주세요.'));
+  }finally{$('#gbtn').disabled=false}
+}
+$('#gf').addEventListener('submit',e=>{e.preventDefault();const p=$('#gp').value.trim();if(!p){$('#gerr').textContent='비밀번호를 입력해 주세요.';return}unlock(p,true)});
+$('#lockb').onclick=()=>{lock('');toast('잠갔어요')};
+$('#reload').onclick=()=>load();
+
+/* ---------- 기록 창 ---------- */
+function showPhoto(){
+  const box=$('#fph'),u=okImg(fphoto)?fphoto:'';
+  box.innerHTML=u?`<img src="${u}" alt="">`:first(f.elements.name.value);
+  $('#unpick').hidden=!u;
+  $('#pick').textContent=u?'사진 바꾸기':'사진 올리기';
+}
+function setErr(t){$('#ferr').textContent=t||''}
+function ask(t,ok,fn){$('#askT').textContent=t;$('#askOk').textContent=ok;$('#ask').hidden=false;$('#askOk').onclick=()=>{$('#ask').hidden=true;fn()};$('#askOk').focus()}
+$('#askNo').onclick=()=>{$('#ask').hidden=true};
+function nextNo(){let m=0;rows.forEach(r=>{const n=parseFloat(r.no);if(isFinite(n)&&n>m)m=n});return String(Math.floor(m)+1)}
+
+function openForm(r){
+  editing=r?r.id:null;orig=r?{...r}:null;
+  const v=r||{no:nextNo(),reg:today()};
+  f.reset();
+  for(const k of KEYS){
+    if(RAD.includes(k)){Array.from(f.elements[k]).forEach(el=>el.checked=el.value===v[k]);continue}
+    f.elements[k].value=v[k]||'';
+  }
+  fphoto=r&&r.hasPhoto==='O'?(photos[r.id]||''):'';photoChanged=false;showPhoto();
+  $('#pnote').textContent=r&&r.hasPhoto==='O'&&!fphoto?'사진을 불러오는 중이에요':'휴대폰에서는 바로 촬영해서 올릴 수도 있어요';
+  $('#dt').textContent=r?(r.name||'새가족')+' 기록':'새가족 등록';
+  $('#del').hidden=!r;$('#ask').hidden=true;setErr('');
+  $('#fmeta').textContent=r&&r.updatedAt?'최근 수정 '+r.updatedAt:'';
+  dirty=false;
+  if(!dlg.open)dlg.showModal();
+  if(!r)f.elements.name.focus();
+}
+function tryClose(){if(dirty&&!busy)ask('저장하지 않은 내용이 있어요. 그냥 닫을까요?','닫기',()=>{dirty=false;dlg.close()});else if(!busy)dlg.close()}
+$('#close').onclick=tryClose;$('#cancel').onclick=tryClose;
+dlg.addEventListener('cancel',e=>{e.preventDefault();tryClose()});
+dlg.addEventListener('close',()=>{editing=null;fphoto='';photoChanged=false});
+f.addEventListener('input',()=>{dirty=true;if(!fphoto)showPhoto()});
+f.addEventListener('change',e=>{dirty=true;if(e.target.name==='ascDate'&&e.target.value&&!f.elements.asc.value)Array.from(f.elements.asc).forEach(el=>el.checked=el.value==='O')});
+
+/* 사진은 작은 크기(최대 320px, 약 30KB)로 줄여서 저장 */
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      URL.revokeObjectURL(u);
+      let side=320,q=.82;
+      for(let t=0;t<10;t++){
+        const s=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));
+        const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+        const out=c.toDataURL('image/jpeg',q);
+        if(out.length<=45000&&okImg(out))return res(out);
+        if(q>.5)q-=.12;else side=Math.round(side*.8);
+      }
+      rej(new Error('big'));
+    };
+    im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('decode'))};
+    im.src=u;
+  });
+}
+$('#pick').onclick=()=>$('#file').click();
+$('#file').addEventListener('change',async()=>{
+  const file=$('#file').files[0];$('#file').value='';if(!file)return;
+  try{fphoto=await shrink(file);photoChanged=true;dirty=true;setErr('');$('#pnote').textContent='저장하면 사진이 올라가요';showPhoto()}
+  catch(e){setErr('이 사진은 열 수 없어요. JPG나 PNG 사진으로 골라 주세요.')}
+});
+$('#unpick').onclick=()=>{fphoto='';photoChanged=true;dirty=true;showPhoto()};
+
+function collect(){
+  const o={};
+  for(const k of KEYS)o[k]=RAD.includes(k)?(f.elements[k].value||''):f.elements[k].value.trim();
+  return o;
+}
+f.addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const o=collect();
+  if(!o.name){setErr('이름을 입력해 주세요.');f.elements.name.focus();return}
+  let data;
+  if(editing){
+    data={};
+    for(const k of KEYS)if((orig[k]||'')!==(o[k]||''))data[k]=o[k];
+    if(photoChanged)data.photo=fphoto;
+    if(!Object.keys(data).length){dirty=false;dlg.close();return}
+  }else{
+    data={...o};if(fphoto)data.photo=fphoto;
+  }
+  busy=true;$('#save').disabled=true;$('#save').textContent='저장 중…';setErr('');
+  const wasNew=!editing,pic=fphoto,picChanged=photoChanged||(!editing&&!!fphoto);
+  try{
+    const j=editing?await api('update',{id:editing,data}):await api('create',{data});
+    const r=j.row;
+    if(picChanged){if(pic)photos[r.id]=pic;else delete photos[r.id]}
+    seen[r.id]=r.updatedAt;
+    upsert(r);
+    dirty=false;busy=false;dlg.close();toast(wasNew?'등록했어요':'저장했어요');
+  }catch(err){
+    if(err&&err.code==='pass'){busy=false;lock('비밀번호가 바뀌었어요. 새 비밀번호를 입력해 주세요.');return}
+    setErr(msg(err,'저장하지 못했어요. 잠시 후 다시 시도해 주세요.'));
+  }finally{busy=false;$('#save').disabled=false;$('#save').textContent='저장'}
+});
+$('#del').onclick=()=>ask('이 기록을 삭제할까요? 사진과 주차별 기록도 함께 지워지고 되돌릴 수 없어요.','삭제',async()=>{
+  if(!editing||busy)return;busy=true;
+  const id=editing;
+  try{await api('delete',{id});rows=rows.filter(r=>r.id!==id);delete photos[id];render();if(lastLoad)stamp();dirty=false;busy=false;dlg.close();toast('삭제했어요')}
+  catch(err){busy=false;setErr(msg(err,'삭제하지 못했어요. 잠시 후 다시 시도해 주세요.'))}
+});
+
+/* ---------- 목록 도구 ---------- */
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+  filter=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();
+}));
+$('#q').addEventListener('input',render);$('#sort').addEventListener('change',render);
+grid.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const r=rows.find(x=>x.id===c.dataset.id);if(r)openForm(r)});
+$('#add').onclick=()=>openForm(null);
+$('#copy').onclick=async()=>{
+  if(!rows.length){toast('복사할 기록이 없어요');return}
+  const H=['번호','이름','성별','생년월일','등록일','신급','핸드폰','주소','이전 출석 교회','학교/전공','교회 출석하게 된 사유','담당자',...W.flatMap(i=>[i+'주차 진행날짜',i+'주차 진행 담당자',i+'주차 비고']),'배정 팀/조','버디','등반식','등반 날짜','최종 등반 팀','사진'];
+  const cell=v=>{let s=String(v??'').replace(/[\t\r\n]+/g,' ');if(/^[=+\-@]/.test(s))s="'"+s;return s};
+  const lines=[H.join('\t'),...sorted(rows).map(r=>[r.no,r.name,r.gender,r.birth,r.reg,r.faith,r.phone,r.addr,r.prev,r.school,r.reason,r.mgr,...W.flatMap(i=>{const w=wk(r,i);return [w.d,w.b,w.n]}),r.team,r.buddy,r.asc,r.ascDate,r.ascTeam,r.hasPhoto==='O'?'있음':''].map(cell).join('\t'))];
+  try{await navigator.clipboard.writeText(lines.join('\n'));toast('복사했어요. 엑셀이나 구글 시트에 붙여 넣으세요')}catch(e){toast('복사하지 못했어요')}
+};
+
+/* 1분마다 자동 새로고침 (화면을 보고 있고 기록 창이 닫혀 있을 때) */
+setInterval(()=>{if(pass&&document.visibilityState==='visible'&&!dlg.open&&Date.now()-lastLoad>55000)load(true)},15000);
+document.addEventListener('visibilitychange',()=>{if(pass&&document.visibilityState==='visible'&&!dlg.open&&Date.now()-lastLoad>30000)load(true)});
+
+/* ---------- 시작 ---------- */
+$('#add').hidden=false;
+if(API_URL.includes('여기에-배포-ID')){
+  $('#app').hidden=false;
+  st.textContent='설정이 필요해요: index.html의 API_URL에 앱스 스크립트 웹 앱 주소를 넣어 주세요.';
+  render();
+}else{
+  const saved=store.get();
+  if(saved)unlock(saved,true);else showGate('');
+}
+}
+</script>
+</body>
+</html>
