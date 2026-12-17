@@ -46,13 +46,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 </div></header>
 
 <style>
-.tools{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px max(4vw,16px) 4px}
-.search{flex:1 1 240px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);font-size:16px}
+.tools{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:18px max(4vw,16px) 4px}
+.search{flex:1 1 200px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);font-size:16px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip{height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
 .chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.vw{display:flex;flex:none;height:44px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.vb{border:0;background:transparent;padding:0 14px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
+.vb[aria-pressed=true]{background:var(--green);color:#fff}
 .sel{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:15px}
-.btn{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+.btn{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
 .btn.pri{background:var(--green);border-color:var(--green);color:#fff}
 .btn.warn{color:var(--danger)}
 .btn:disabled{opacity:.55;cursor:default}
@@ -77,9 +80,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 </section>
 <div id="app" hidden>
 <div class="tools">
-  <input id="q" class="search" type="search" placeholder="이름, 전화번호, 담당자, 팀으로 찾기" aria-label="검색">
+  <input id="q" class="search" type="search" placeholder="이름, 담당자, 조로 찾기" aria-label="검색">
   <button id="add" class="btn pri" type="button" hidden>+<span class="lg"> 새가족</span> 등록</button>
   <div class="row2">
+  <div class="vw" role="group" aria-label="보기 방식"><button class="vb" type="button" data-v="list" aria-pressed="true">목록</button><button class="vb" type="button" data-v="team" aria-pressed="false">조별</button></div>
   <div class="chips" role="group" aria-label="진행 상태로 보기">
     <button class="chip" type="button" data-f="all" aria-pressed="true">전체</button>
     <button class="chip" type="button" data-f="none" aria-pressed="false">양육 전</button>
@@ -112,6 +116,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nm{display:block;font-size:22px;line-height:1.25;margin:2px 0}
 .sub{display:block;font-size:14px;color:var(--mute)}
 .badge{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--gink);font-weight:600;white-space:nowrap}
+.tm{flex:none;max-width:12em;overflow:hidden;text-overflow:ellipsis;background:light-dark(#e4f2ea,#1c3a2b);align-self:center}
+.byteam .tm{display:none}
+.grid.byteam{display:flex;flex-direction:column;gap:16px}
+.grp{border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:14px 16px;cursor:pointer;list-style:none}
+.gh::-webkit-details-marker{display:none}
+.gh::before{content:"";flex:none;width:8px;height:8px;margin-right:2px;align-self:center;border-right:2px solid var(--gink);border-bottom:2px solid var(--gink);transform:rotate(-45deg);transition:transform .15s}
+.grp[open]>.gh::before{transform:rotate(45deg)}
+.gn{font-size:22px;line-height:1.2;color:var(--gink)}
+.grp.un .gn{color:var(--mute)}
+.gc{font-weight:700;font-variant-numeric:tabular-nums}
+.gs{font-size:13px;color:var(--mute)}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;padding:0 14px 14px}
 .track{grid-column:1/-1;display:flex;align-items:center;gap:5px;margin-top:8px}
 .dot{flex:1;height:8px;border-radius:4px;background:var(--line)}
 .dot.on{background:var(--gold)}
@@ -127,7 +144,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   .stats{gap:2px 14px}.stat{display:flex;align-items:baseline;gap:4px}.stat b{display:inline;font-size:18px}.stat span{font-size:12px}
   .tools{padding:10px 10px 2px;gap:8px}.search{flex:1 1 0;height:42px}#add{order:0;height:42px;padding:0 14px}.lg{display:none}
   .row2{display:flex;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.row2::-webkit-scrollbar{display:none}
-  .chips{flex:none;flex-wrap:nowrap}.chip{height:36px;padding:0 12px;flex:none}.sel{height:36px;font-size:14px;flex:none}#copy{height:36px;font-size:14px;padding:0 12px;flex:none}
+  .chips{flex:none;flex-wrap:nowrap}.chip{height:36px;padding:0 12px;flex:none}.vw{height:36px}.vb{padding:0 12px}.sel{height:36px;font-size:14px;flex:none}#copy{height:36px;font-size:14px;padding:0 12px;flex:none}
   .note{padding:2px 12px;font-size:12px}
   .grid{padding:6px 10px 40px;gap:6px}
   .card{grid-template-columns:44px minmax(0,1fr) auto;gap:0 10px;padding:8px 10px;border-radius:10px}
@@ -140,7 +157,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   .mg{display:none}.mgn{display:inline;flex:1 1 0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .nm{font-size:17px;margin:0}.info .sub{width:100%}
   .sub{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .badge{font-size:12px;padding:0 6px}
+  .badge{font-size:12px;padding:0 6px}.tm{max-width:6.5em}
+  .grid.byteam{gap:8px}.grp{border-radius:10px}.gh{padding:9px 12px;gap:0 10px}.gn{font-size:18px}.gs{font-size:12px}.gcards{gap:6px;padding:0 6px 6px}
   .track{grid-column:4;grid-row:1/3;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;margin:0}
   .dots{flex:none;width:52px;gap:3px}.dot{height:6px}.tl{margin:0;font-size:12px}
   .asc{grid-column:3/-1;margin-top:4px;padding:1px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -218,7 +236,7 @@ legend{float:left;width:100%;font-weight:700;font-size:15px;color:var(--gink);pa
     </div></fieldset>
     <fieldset><legend>주차별 기록</legend><div class="weeks" id="weeks"></div></fieldset>
     <fieldset><legend>배정</legend><div class="row">
-      <label class="fl"><span>배정 팀/조</span><input name="team" autocomplete="off"></label>
+      <label class="fl"><span>배정 팀/조</span><input name="team" list="teamList" placeholder="예: 3조" autocomplete="off"><datalist id="teamList"></datalist></label>
       <label class="fl"><span>버디</span><input name="buddy" autocomplete="off"></label>
     </div></fieldset>
     <fieldset><legend>등반</legend><div class="row">
@@ -255,8 +273,12 @@ const F=['no','name','gender','birth','reg','faith','mgr','phone','addr','prev',
 const WK=W.flatMap(i=>['w'+i+'d','w'+i+'b','w'+i+'n']);
 const KEYS=[...F,...WK];
 const RAD=['gender','asc'];
-const PASS_KEY='builders-newfamily-pass';
+const PASS_KEY='builders-newfamily-pass',VIEW_KEY='builders-newfamily-view';
 const f=$('#f'),dlg=$('#dlg'),st=$('#status'),grid=$('#grid');
+const coll=new Intl.Collator('ko',{numeric:true});
+const tkey=t=>String(t||'').replace(/\s+/g,' ').trim();
+const closed=new Set();
+let view=(()=>{try{return localStorage.getItem(VIEW_KEY)==='team'?'team':'list'}catch(e){return 'list'}})();
 let pass='',rows=[],photos={},seen={},filter='all',editing=null,orig=null,fphoto='',photoChanged=false,busy=false,dirty=false,loading=false,lastLoad=0;
 
 $('#subt').textContent=`등록부터 ${WEEKS}주 양육, 팀 배정까지 함께 기록해요`;
@@ -313,7 +335,7 @@ function card(r){
   return `<button class="card" type="button" data-id="${esc(r.id)}">
 <span class="num">${r.no!==''&&r.no!=null?esc(r.no):'–'}</span>
 <span class="ph">${p?`<img src="${p}" alt="">`:first(r.name)}</span>
-<span class="info"><span class="nm serif">${esc(r.name||'(이름 없음)')}</span>
+<span class="info"><span class="nm serif">${esc(r.name||'(이름 없음)')}</span>${tkey(r.team)?`<span class="badge tm">${esc(tkey(r.team))}</span>`:''}
 <span class="mgn">${mgr}</span>
 <span class="sub">${line}</span></span>
 <span class="sub mg">${mgr}</span>
@@ -322,12 +344,25 @@ ${n>=WEEKS||r.asc||r.ascDate||r.ascTeam?`<span class="asc${r.asc==='O'?' y':''}"
 </button>`;
 }
 
+/* 조별 묶기: 이름순(숫자는 크기순), 미배정은 맨 뒤 */
+function groups(list){
+  const m=new Map();
+  list.forEach(r=>{const k=tkey(r.team);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});
+  return [...m.entries()].sort((a,b)=>(!a[0])-(!b[0])||coll.compare(a[0],b[0]));
+}
+function section([k,list]){
+  const c={none:0,ing:0,done:0};list.forEach(r=>c[stage(r)]++);
+  const sum=[c.none?'양육 전 '+c.none:'',c.ing?'양육 중 '+c.ing:'',c.done?'등반 '+c.done:''].filter(Boolean).join(' · ');
+  return `<details class="grp${k?'':' un'}" data-k="${esc(k)}"${closed.has(k)?'':' open'}><summary class="gh"><span class="gn serif">${k?esc(k):'미배정'}</span><span class="gc">${list.length}명</span><span class="gs">${sum}</span></summary><div class="gcards">${list.map(card).join('')}</div></details>`;
+}
 function render(){
   const q=$('#q').value.trim().toLowerCase();
   let list=rows.filter(r=>filter==='all'||stage(r)===filter);
   if(q)list=list.filter(r=>[r.name,r.phone,r.mgr,r.team,r.buddy,r.prev,r.school,r.addr,r.ascTeam,...W.map(i=>wk(r,i).b)].some(v=>String(v||'').toLowerCase().includes(q)));
   list=sorted(list);
-  grid.innerHTML=list.length?list.map(card).join(''):`<div class="empty">${rows.length?'조건에 맞는 새가족이 없어요.':'아직 등록된 새가족이 없어요.<br>‘+ 새가족 등록’을 눌러 첫 분을 기록해 보세요.'}</div>`;
+  grid.classList.toggle('byteam',view==='team');
+  $('#teamList').innerHTML=[...new Set(rows.map(r=>tkey(r.team)).filter(Boolean))].sort(coll.compare).map(t=>`<option value="${esc(t)}">`).join('');
+  grid.innerHTML=list.length?(view==='team'?groups(list).map(section).join(''):list.map(card).join('')):`<div class="empty">${rows.length?'조건에 맞는 새가족이 없어요.':'아직 등록된 새가족이 없어요.<br>‘+ 새가족 등록’을 눌러 첫 분을 기록해 보세요.'}</div>`;
   const c={none:0,ing:0,done:0};rows.forEach(r=>c[stage(r)]++);
   $('#sAll').textContent=rows.length;$('#sNone').textContent=c.none;$('#sIng').textContent=c.ing;$('#sDone').textContent=c.done;$('#sAsc').textContent=rows.filter(r=>r.asc==='O').length;
 }
@@ -493,6 +528,13 @@ $('#del').onclick=()=>ask('이 기록을 삭제할까요? 사진과 주차별 �
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
   filter=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();
 }));
+function setView(v,quiet){
+  view=v;document.querySelectorAll('.vb').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+  if(!quiet){try{localStorage.setItem(VIEW_KEY,v)}catch(e){}render()}
+}
+document.querySelectorAll('.vb').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+setView(view,true);
+grid.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('grp'))return;if(d.open)closed.delete(d.dataset.k);else closed.add(d.dataset.k)},true);
 $('#q').addEventListener('input',render);$('#sort').addEventListener('change',render);
 grid.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const r=rows.find(x=>x.id===c.dataset.id);if(r)openForm(r)});
 $('#add').onclick=()=>openForm(null);
