@@ -39,6 +39,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div><h1 class="serif">빌더스 새가족 명단</h1><p id="subt">등록부터 5주 양육, 팀 배정까지 함께 기록해요</p></div>
   <div class="stats" aria-label="현황">
     <div class="stat"><b id="sAll">–</b><span>전체</span></div>
+    <div class="stat"><b id="sNew">–</b><span id="sNewL">이번 주 신규</span></div>
     <div class="stat"><b id="sNone">–</b><span>양육 전</span></div>
     <div class="stat"><b id="sIng">–</b><span>양육 중</span></div>
     <div class="stat"><b id="sDone">–</b><span>등반 · 등반식 완료 <span id="sAsc">–</span>명</span></div>
@@ -60,7 +61,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.warn{color:var(--danger)}
 .btn:disabled{opacity:.55;cursor:default}
 .note{max-width:1240px;margin:0 auto;padding:4px max(4vw,16px);color:var(--mute);font-size:14px}
-.row2{display:contents}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;order:10}
+#copy{margin-left:auto}
 #add{order:9}
 .gate{max-width:440px;margin:0 auto;padding:clamp(32px,8vw,72px) 16px}
 .gbox{display:flex;flex-direction:column;gap:12px;padding:28px 24px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
@@ -86,6 +88,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="vw" role="group" aria-label="보기 방식"><button class="vb" type="button" data-v="list" aria-pressed="true">목록</button><button class="vb" type="button" data-v="team" aria-pressed="false">조별</button></div>
   <div class="chips" role="group" aria-label="진행 상태로 보기">
     <button class="chip" type="button" data-f="all" aria-pressed="true">전체</button>
+    <button class="chip" type="button" data-f="new" aria-pressed="false" title="이번 주(주일~토요일)에 등록한 새가족">신규</button>
     <button class="chip" type="button" data-f="none" aria-pressed="false">양육 전</button>
     <button class="chip" type="button" data-f="ing" aria-pressed="false">양육 중</button>
     <button class="chip" type="button" data-f="done" aria-pressed="false">등반</button>
@@ -118,6 +121,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .badge{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--gink);font-weight:600;white-space:nowrap}
 .tm{flex:none;max-width:12em;overflow:hidden;text-overflow:ellipsis;background:light-dark(#e4f2ea,#1c3a2b);align-self:center}
 .byteam .tm{display:none}
+.nw{flex:none;align-self:center;background:var(--gold);color:#241a05}
 .grid.byteam{display:flex;flex-direction:column;gap:16px}
 .grp{border:1px solid var(--line);border-radius:14px;background:var(--soft)}
 .gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:14px 16px;cursor:pointer;list-style:none}
@@ -143,8 +147,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   .top{padding:14px 14px 12px}.top h1{font-size:24px}.top p{display:none}.top-in{gap:6px}
   .stats{gap:2px 14px}.stat{display:flex;align-items:baseline;gap:4px}.stat b{display:inline;font-size:18px}.stat span{font-size:12px}
   .tools{padding:10px 10px 2px;gap:8px}.search{flex:1 1 0;height:42px}#add{order:0;height:42px;padding:0 14px}.lg{display:none}
-  .row2{display:flex;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.row2::-webkit-scrollbar{display:none}
-  .chips{flex:none;flex-wrap:nowrap}.chip{height:36px;padding:0 12px;flex:none}.vw{height:36px}.vb{padding:0 12px}.sel{height:36px;font-size:14px;flex:none}#copy{height:36px;font-size:14px;padding:0 12px;flex:none}
+  .row2{display:flex;flex-wrap:nowrap;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.row2::-webkit-scrollbar{display:none}
+  .chips{flex:none;flex-wrap:nowrap}.chip{height:36px;padding:0 12px;flex:none}#copy{margin-left:0}.vw{height:36px}.vb{padding:0 12px}.sel{height:36px;font-size:14px;flex:none}#copy{height:36px;font-size:14px;padding:0 12px;flex:none}
   .note{padding:2px 12px;font-size:12px}
   .grid{padding:6px 10px 40px;gap:6px}
   .card{grid-template-columns:44px minmax(0,1fr) auto;gap:0 10px;padding:8px 10px;border-radius:10px}
@@ -287,6 +291,11 @@ $('#weeks').innerHTML=W.map(i=>`<div class="wk"><b>${i}주차</b><label class="f
 const okImg=s=>typeof s==='string'&&s.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+/* 이번 주 = 주일(일요일)~토요일. 날짜가 바뀌면 다음 새로고침 때 자동으로 갱신 */
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function thisWeek(){const s=new Date();s.setHours(0,0,0,0);s.setDate(s.getDate()-s.getDay());const e=new Date(s);e.setDate(s.getDate()+6);return {s:ymd(s),e:ymd(e),label:`${s.getMonth()+1}/${s.getDate()}~${e.getMonth()+1}/${e.getDate()}`}}
+let wkNow=thisWeek();
+const isNew=r=>/^\d{4}-\d{2}-\d{2}$/.test(r.reg||'')&&r.reg>=wkNow.s&&r.reg<=wkNow.e;
 const yr=b=>{const m=/^(\d{4})-\d{2}-\d{2}$/.exec(b||'');return m?m[1].slice(2)+'년생':''};
 const wk=(r,i)=>({d:r['w'+i+'d']||'',b:r['w'+i+'b']||'',n:r['w'+i+'n']||''});
 const done=r=>W.filter(i=>wk(r,i).d).length;
@@ -335,7 +344,7 @@ function card(r){
   return `<button class="card" type="button" data-id="${esc(r.id)}">
 <span class="num">${r.no!==''&&r.no!=null?esc(r.no):'–'}</span>
 <span class="ph">${p?`<img src="${p}" alt="">`:first(r.name)}</span>
-<span class="info"><span class="nm serif">${esc(r.name||'(이름 없음)')}</span>${tkey(r.team)?`<span class="badge tm">${esc(tkey(r.team))}</span>`:''}
+<span class="info"><span class="nm serif">${esc(r.name||'(이름 없음)')}</span>${isNew(r)?'<span class="badge nw">신규</span>':''}${tkey(r.team)?`<span class="badge tm">${esc(tkey(r.team))}</span>`:''}
 <span class="mgn">${mgr}</span>
 <span class="sub">${line}</span></span>
 <span class="sub mg">${mgr}</span>
@@ -352,19 +361,21 @@ function groups(list){
 }
 function section([k,list]){
   const c={none:0,ing:0,done:0};list.forEach(r=>c[stage(r)]++);
-  const sum=[c.none?'양육 전 '+c.none:'',c.ing?'양육 중 '+c.ing:'',c.done?'등반 '+c.done:''].filter(Boolean).join(' · ');
+  const nn=list.filter(isNew).length;
+  const sum=[nn?'신규 '+nn:'',c.none?'양육 전 '+c.none:'',c.ing?'양육 중 '+c.ing:'',c.done?'등반 '+c.done:''].filter(Boolean).join(' · ');
   return `<details class="grp${k?'':' un'}" data-k="${esc(k)}"${closed.has(k)?'':' open'}><summary class="gh"><span class="gn serif">${k?esc(k):'미배정'}</span><span class="gc">${list.length}명</span><span class="gs">${sum}</span></summary><div class="gcards">${list.map(card).join('')}</div></details>`;
 }
 function render(){
   const q=$('#q').value.trim().toLowerCase();
-  let list=rows.filter(r=>filter==='all'||stage(r)===filter);
+  wkNow=thisWeek();
+  let list=rows.filter(r=>filter==='all'||(filter==='new'?isNew(r):stage(r)===filter));
   if(q)list=list.filter(r=>[r.name,r.phone,r.mgr,r.team,r.buddy,r.prev,r.school,r.addr,r.ascTeam,...W.map(i=>wk(r,i).b)].some(v=>String(v||'').toLowerCase().includes(q)));
   list=sorted(list);
   grid.classList.toggle('byteam',view==='team');
   $('#teamList').innerHTML=[...new Set(rows.map(r=>tkey(r.team)).filter(Boolean))].sort(coll.compare).map(t=>`<option value="${esc(t)}">`).join('');
-  grid.innerHTML=list.length?(view==='team'?groups(list).map(section).join(''):list.map(card).join('')):`<div class="empty">${rows.length?'조건에 맞는 새가족이 없어요.':'아직 등록된 새가족이 없어요.<br>‘+ 새가족 등록’을 눌러 첫 분을 기록해 보세요.'}</div>`;
+  grid.innerHTML=list.length?(view==='team'?groups(list).map(section).join(''):list.map(card).join('')):`<div class="empty">${rows.length?(filter==='new'&&!q?`이번 주(${wkNow.label})에 등록된 새가족이 없어요.`:'조건에 맞는 새가족이 없어요.'):'아직 등록된 새가족이 없어요.<br>‘+ 새가족 등록’을 눌러 첫 분을 기록해 보세요.'}</div>`;
   const c={none:0,ing:0,done:0};rows.forEach(r=>c[stage(r)]++);
-  $('#sAll').textContent=rows.length;$('#sNone').textContent=c.none;$('#sIng').textContent=c.ing;$('#sDone').textContent=c.done;$('#sAsc').textContent=rows.filter(r=>r.asc==='O').length;
+  $('#sAll').textContent=rows.length;$('#sNew').textContent=rows.filter(isNew).length;$('#sNewL').title=`${wkNow.label} 등록`;$('#sNone').textContent=c.none;$('#sIng').textContent=c.ing;$('#sDone').textContent=c.done;$('#sAsc').textContent=rows.filter(r=>r.asc==='O').length;
 }
 function stamp(){
   const d=new Date(lastLoad);
