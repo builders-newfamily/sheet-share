@@ -192,6 +192,7 @@ legend{float:left;width:100%;font-weight:700;font-size:15px;color:var(--gink);pa
 .fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .fl input,.fl select,.fl textarea{font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
 .fl textarea{resize:vertical;min-height:66px}
+.hint{font-size:12.5px;line-height:1.4;color:var(--danger)}
 .wide{grid-column:1/-1}
 .pbox{display:flex;gap:16px;align-items:center;padding-bottom:16px}
 .pbox .ph{width:96px;height:120px;font-size:36px;flex:none}
@@ -248,14 +249,13 @@ legend{float:left;width:100%;font-weight:700;font-size:15px;color:var(--gink);pa
     <fieldset><legend>주차별 기록</legend><div class="weeks" id="weeks"></div></fieldset>
     <fieldset><legend>배정</legend><div class="row">
       <label class="fl"><span>배정 팀</span><select name="team"></select></label>
-      <label class="fl"><span>배정 조</span><select name="group"></select></label>
+      <label class="fl"><span>배정 조</span><select name="group"></select><small class="hint" id="gnote" hidden>앱스 스크립트(Code.gs)를 새 버전으로 바꿔야 고를 수 있어요</small></label>
       <label class="fl"><span>버디</span><input name="buddy" autocomplete="off"></label>
     </div></fieldset>
     <fieldset><legend>등반</legend><div class="row">
       <div class="fl"><span>등반식</span><div class="seg" role="radiogroup" aria-label="등반식"><label><input type="radio" name="asc" value="O">O</label><label><input type="radio" name="asc" value="X">X</label></div></div>
       <label class="fl"><span>등반 날짜</span><input type="date" name="ascDate"></label>
     </div></fieldset>
-    <p class="meta" id="fnote" hidden></p>
     <p class="meta" id="fmeta"></p>
   </form>
   <div class="df">
@@ -307,14 +307,15 @@ const TEAM_NAMES=Object.keys(TEAMS);
 const teamOf=g=>TEAM_NAMES.find(t=>TEAMS[t].includes(g))||'';
 const optList=a=>a.map(v=>`<option>${esc(v)}</option>`).join('');
 /* 목록에 없는 예전 값은 지우지 않고 '(목록에 없음)'으로 보여 줌 */
-function setOpts(el,html,val){
+function setOpts(el,html,val,keep=true){
   el.innerHTML=html;
-  if(val&&!Array.from(el.options).some(o=>o.value===val)){const o=new Option(val+' (목록에 없음)',val);o.dataset.x='1';el.add(o)}
-  el.value=val||'';
+  if(keep&&val&&!Array.from(el.options).some(o=>o.value===val)){const o=new Option(val+' (목록에 없음)',val);o.dataset.x='1';el.add(o)}
+  el.value=val||'';if(el.selectedIndex<0)el.value='';
 }
-function teamOpts(val){setOpts(f.elements.team,'<option value="">선택</option>'+optList(TEAM_NAMES),val)}
+/* 팀·조는 목록에 있는 값만 (목록에 없는 예전 값은 저장하면 지워짐) */
+function teamOpts(val){setOpts(f.elements.team,'<option value="">선택</option>'+optList(TEAM_NAMES),val,false)}
 function groupOpts(team,val){
-  setOpts(f.elements.group,'<option value="">선택</option>'+(TEAMS[team]?optList(TEAMS[team]):TEAM_NAMES.map(t=>`<optgroup label="${esc(t)}">${optList(TEAMS[t])}</optgroup>`).join('')),val);
+  setOpts(f.elements.group,'<option value="">선택</option>'+(TEAMS[team]?optList(TEAMS[team]):TEAM_NAMES.map(t=>`<optgroup label="${esc(t)}">${optList(TEAMS[t])}</optgroup>`).join('')),val,false);
 }
 $('#weeks').innerHTML=W.map(i=>`<div class="wk"><b>${i}주차</b><label class="fl"><span>진행날짜</span><input type="date" name="w${i}d"></label><label class="fl"><span>진행 담당자</span><input name="w${i}b" autocomplete="off"></label><label class="fl n"><span>비고</span><textarea name="w${i}n" rows="2"></textarea></label></div>`).join('');
 
@@ -386,15 +387,16 @@ ${n>=WEEKS||r.asc||r.ascDate?`<span class="asc${r.asc==='O'?' y':''}"><b>등반�
 /* 팀별 묶기: 팀 목록 순서, 목록에 없는 값은 그다음, 미배정은 맨 뒤 */
 function groups(list){
   const m=new Map();
-  list.forEach(r=>{const k=tkey(r.team);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});
+  list.forEach(r=>{const t=tkey(r.team),k=TEAMS[t]?t:'';if(!m.has(k))m.set(k,[]);m.get(k).push(r)});
   const ord=k=>!k?TEAM_NAMES.length+1:TEAM_NAMES.includes(k)?TEAM_NAMES.indexOf(k):TEAM_NAMES.length;
   return [...m.entries()].sort((a,b)=>ord(a[0])-ord(b[0])||coll.compare(a[0],b[0]));
 }
 /* 팀 안에서 조별로 나눠 보기 (조가 정해진 사람이 있을 때만) */
 function byGroup(team,list){
-  if(!list.some(r=>tkey(r.group)))return `<div class="gcards">${list.map(card).join('')}</div>`;
-  const gs=TEAMS[team]||[],m=new Map();
-  list.forEach(r=>{const g=tkey(r.group);if(!m.has(g))m.set(g,[]);m.get(g).push(r)});
+  const gs=TEAMS[team]||[],gof=r=>gs.includes(tkey(r.group))?tkey(r.group):'';
+  if(!list.some(gof))return `<div class="gcards">${list.map(card).join('')}</div>`;
+  const m=new Map();
+  list.forEach(r=>{const g=gof(r);if(!m.has(g))m.set(g,[]);m.get(g).push(r)});
   const ord=g=>!g?1e4:gs.includes(g)?gs.indexOf(g):1e3;
   return [...m.entries()].sort((a,b)=>ord(a[0])-ord(b[0])||coll.compare(a[0],b[0]))
     .map(([g,l])=>`<p class="gsub${g?'':' un'}">${g?esc(g):'조 미정'}<span>${l.length}명</span></p><div class="gcards">${l.map(card).join('')}</div>`).join('');
@@ -418,7 +420,7 @@ function render(){
 }
 function stamp(){
   const d=new Date(lastLoad);
-  st.textContent=`${rows.length}명 · ${pad(d.getHours())}:${pad(d.getMinutes())}에 불러옴 · 다른 분의 기록은 1분마다 자동으로 반영돼요`;
+  st.textContent=`${rows.length}명 · ${pad(d.getHours())}:${pad(d.getMinutes())}에 불러옴 · 다른 분의 기록은 1분마다 자동으로 반영돼요`+(serverV&&serverV<3?' · 배정 조를 쓰려면 앱스 스크립트(Code.gs) 업데이트가 필요해요':'');
 }
 
 async function load(silent){
@@ -498,8 +500,7 @@ function openForm(r){
   $('#pnote').textContent=r&&r.hasPhoto==='O'&&!fphoto?'사진을 불러오는 중이에요':'휴대폰에서는 바로 촬영해서 올릴 수도 있어요';
   $('#dt').textContent=r?(r.name||'새가족')+' 기록':'새가족 등록';
   $('#del').hidden=!r;$('#ask').hidden=true;setErr('');
-  const old=serverV<3;f.elements.group.disabled=old;$('#fnote').hidden=!old;
-  $('#fnote').textContent=old?'배정 조는 앱스 스크립트(Code.gs)를 새 버전으로 바꾸면 저장할 수 있어요.':'';
+  const old=serverV<3;f.elements.group.disabled=old;$('#gnote').hidden=!old;
   $('#fmeta').textContent=r&&r.updatedAt?'최근 수정 '+r.updatedAt:'';
   dirty=false;
   if(!dlg.open)dlg.showModal();

@@ -55,7 +55,7 @@ function setup() {
 }
 
 function doGet() {
-  return json_({ ok: true, message: '빌더스 새가족 명단 저장소가 동작 중입니다.' });
+  return json_({ ok: true, message: '빌더스 새가족 명단 저장소가 동작 중입니다.', v: VERSION });
 }
 
 function doPost(e) {
