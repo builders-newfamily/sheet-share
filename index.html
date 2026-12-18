@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3d8a">
 <title>빌더스 새가족 명단</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,9 +12,9 @@
 /* VOICE: 따뜻하고 단정한 교회 사무 도구 — 맞이하는 마음과 꼼꼼한 기록
    IDEA: 사진 칸이 있는 새가족 환영 카드 묶음
    PICTURE: 사진과 5주 양육 트랙이 달린 카드 격자 자체
-   COLOUR and TYPE: 상록 초록 띠, 흰 바탕, 금빛 진행 표시 / Gowun Batang 제목·이름, Pretendard 본문
+   COLOUR and TYPE: 빌더스 남색 띠, 흰 바탕, 금빛 진행 표시·신규 강조 / Gowun Batang 제목·이름, Pretendard 본문
    LAYOUT: 초록 띠(제목·현황) → 도구 줄 → 카드 격자 → 카드를 누르면 기록 패널 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1512);--ink:light-dark(#16231c,#e4eee8);--mute:light-dark(#5a6a61,#9fb2a7);--line:light-dark(#dde6e0,#26342c);--card:light-dark(#ffffff,#15201a);--soft:light-dark(#f1f6f3,#1a2721);--green:#1f4d3a;--gink:light-dark(#1f4d3a,#8fd1ae);--gold:light-dark(#d4961b,#e8b04a);--danger:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d121c);--ink:light-dark(#141c2e,#e4e9f4);--mute:light-dark(#59647a,#a2aec6);--line:light-dark(#dce3ef,#263049);--card:light-dark(#ffffff,#141b2a);--soft:light-dark(#f0f4fb,#1a2236);--brand:#1f3d8a;--gink:light-dark(#1f3d8a,#9db9f7);--newbg:light-dark(#fff4d6,#2b2311);--newph:light-dark(#fbe3a4,#3b3016);--newdot:light-dark(#ecd9a6,#4a3d1c);--gold:light-dark(#d4961b,#e8b04a);--danger:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
@@ -27,13 +28,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 <body>
 
 <style>
-.top{background:var(--green);color:#fff;padding:clamp(22px,3.5vw,44px) max(4vw,16px)}
+.top{background:var(--brand);color:#fff;padding:clamp(22px,3.5vw,44px) max(4vw,16px)}
 .top-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between}
 .top h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05}
-.top p{margin:8px 0 0;color:#cfe3d8;font-size:15px}
+.top p{margin:8px 0 0;color:#cdd9f3;font-size:15px}
 .stats{display:flex;gap:clamp(18px,3vw,32px);flex-wrap:wrap}
 .stat b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
-.stat span{font-size:13px;color:#cfe3d8}
+.stat span{font-size:13px;color:#cdd9f3}
 </style>
 <header class="top"><div class="top-in">
   <div><h1 class="serif">빌더스 새가족 명단</h1><p id="subt">등록부터 5주 양육, 팀 배정까지 함께 기록해요</p></div>
@@ -51,13 +52,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .search{flex:1 1 200px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);font-size:16px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
 .vw{display:flex;flex:none;height:44px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .vb{border:0;background:transparent;padding:0 14px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
-.vb[aria-pressed=true]{background:var(--green);color:#fff}
+.vb[aria-pressed=true]{background:var(--brand);color:#fff}
 .sel{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:15px}
 .btn{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
-.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
 .btn.warn{color:var(--danger)}
 .btn:disabled{opacity:.55;cursor:default}
 .note{max-width:1240px;margin:0 auto;padding:4px max(4vw,16px);color:var(--mute);font-size:14px}
@@ -119,9 +120,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nm{display:block;font-size:22px;line-height:1.25;margin:2px 0}
 .sub{display:block;font-size:14px;color:var(--mute)}
 .badge{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--gink);font-weight:600;white-space:nowrap}
-.tm{flex:none;max-width:12em;overflow:hidden;text-overflow:ellipsis;background:light-dark(#e4f2ea,#1c3a2b);align-self:center}
+.tm{flex:none;max-width:12em;overflow:hidden;text-overflow:ellipsis;background:light-dark(#e2eafb,#1e2c50);align-self:center}
 .byteam .tm{display:none}
 .nw{flex:none;align-self:center;background:var(--gold);color:#241a05}
+.card.new{background:var(--newbg);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.card.new:hover{box-shadow:inset 0 0 0 1px var(--gold),0 10px 22px -14px rgba(0,0,0,.4)}
+.card.new .ph{background:var(--newph)}
+.card.new .dot:not(.on){background:var(--newdot)}
+#sNew{color:#f5c451}
 .grid.byteam{display:flex;flex-direction:column;gap:16px}
 .grp{border:1px solid var(--line);border-radius:14px;background:var(--soft)}
 .gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:14px 16px;cursor:pointer;list-style:none}
@@ -140,7 +146,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px}
 .asc{grid-column:1/-1;display:block;margin-top:8px;padding:7px 10px;border-radius:8px;font-size:13px;line-height:1.45;background:var(--soft);color:var(--mute)}
 .asc b{color:var(--ink)}
-.asc.y{background:light-dark(#e4f2ea,#1c3a2b);color:var(--gink)}
+.asc.y{background:light-dark(#e2eafb,#1e2c50);color:var(--gink)}
 .asc.y b{color:var(--gink)}
 .empty{grid-column:1/-1;padding:56px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
 @media(max-width:600px){
@@ -152,7 +158,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   .note{padding:2px 12px;font-size:12px}
   .grid{padding:6px 10px 40px;gap:6px}
   .card{grid-template-columns:44px minmax(0,1fr) auto;gap:0 10px;padding:8px 10px;border-radius:10px}
-  .card:hover{transform:none;box-shadow:none}
+  .card:hover{transform:none;box-shadow:none}.card.new:hover{box-shadow:inset 0 0 0 1px var(--gold)}
   .card{grid-template-columns:auto 40px minmax(0,1fr) auto}
   .num{font-size:13px;min-width:18px}
   .ph{width:40px;height:50px;font-size:17px;border-radius:6px}
@@ -173,9 +179,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 <style>
 dialog{width:min(780px,calc(100% - 24px));max-height:min(92vh,100%);overflow:auto;padding:0;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
-dialog::backdrop{background:rgba(8,18,13,.55)}
+dialog::backdrop{background:rgba(8,13,28,.55)}
 @media(max-width:600px){dialog{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border-radius:0}}
-.dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 12px 20px;background:var(--green);color:#fff}
+.dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 12px 20px;background:var(--brand);color:#fff}
 .dh h2{margin:0;font-size:22px;line-height:1.2}
 .x{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:transparent;color:#fff;font-size:26px;cursor:pointer}
 #f{padding:16px 20px 0}
@@ -192,7 +198,7 @@ legend{float:left;width:100%;font-weight:700;font-size:15px;color:var(--gink);pa
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:44px;background:var(--card)}
 .seg label{flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);font-size:15px;position:relative}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label:has(input:checked){background:var(--green);color:#fff}
+.seg label:has(input:checked){background:var(--brand);color:#fff}
 .seg label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:-3px}
 .weeks{clear:both;display:grid;gap:10px}
 .wk{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px;border-radius:12px;background:var(--soft)}
@@ -341,7 +347,7 @@ function card(r){
   const n=done(r),p=r.hasPhoto==='O'&&okImg(photos[r.id])?photos[r.id]:'';
   const line=[r.gender,yr(r.birth),r.reg?'등록 '+r.reg:''].filter(Boolean).map(esc).join(' · ');
   const mgr=r.mgr?'담당자 '+esc(r.mgr):'담당자 미정';
-  return `<button class="card" type="button" data-id="${esc(r.id)}">
+  return `<button class="card${isNew(r)?' new':''}" type="button" data-id="${esc(r.id)}">
 <span class="num">${r.no!==''&&r.no!=null?esc(r.no):'–'}</span>
 <span class="ph">${p?`<img src="${p}" alt="">`:first(r.name)}</span>
 <span class="info"><span class="nm serif">${esc(r.name||'(이름 없음)')}</span>${isNew(r)?'<span class="badge nw">신규</span>':''}${tkey(r.team)?`<span class="badge tm">${esc(tkey(r.team))}</span>`:''}
@@ -458,6 +464,7 @@ function openForm(r){
   $('#fmeta').textContent=r&&r.updatedAt?'최근 수정 '+r.updatedAt:'';
   dirty=false;
   if(!dlg.open)dlg.showModal();
+  dlg.scrollTop=0;
   if(!r)f.elements.name.focus();
 }
 function tryClose(){if(dirty&&!busy)ask('저장하지 않은 내용이 있어요. 그냥 닫을까요?','닫기',()=>{dirty=false;dlg.close()});else if(!busy)dlg.close()}
